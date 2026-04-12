@@ -1,9 +1,13 @@
 import express from 'express';
 import { matchRouter } from './routes/matches';
+import http from 'http'
+import { attachWebSocketServer } from './ws/server';
+
+const PORT = Number(process.env.PORT|| 8000) ;
+const HOST = Number(process.env.HOST|| '0.0.0.0') ;
 
 const app = express();
-const PORT = 8000;
-
+const server = httpUrl.createServer(app);
 // JSON middleware
 app.use(express.json());
 
@@ -14,8 +18,14 @@ app.get('/', (req, res) => {
 
 app.use('/matches',matchRouter)
 
+const {broadcastMatchCreated} = attachWebSocketServer(server);
+app.locals.broadcastMatchCreated = broadcastMatchCreated;
+
+
 // Start server
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
+server.listen(PORT, () => {
+  const baseUrl = HOST === '0.0.0.0'? `http:localhost${PORT}`:`http://${HOST}:${PORT}`;
+  console.log(`Server running on ${baseUrl}`);
+  console.log(`WebSocket Server is runnig on ${baseUrl.replace('http','ws')}/ws`)
 });
 // console.log(process.env.DATABASE_URL);
